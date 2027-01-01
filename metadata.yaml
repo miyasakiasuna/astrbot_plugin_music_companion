@@ -1,16 +1,16 @@
 name: astrbot_plugin_music_companion
 display_name: 音乐陪伴 Music Companion
-short_desc: 自主听歌、主人刷歌、100MB 级母带多线程无加密下载与大文件弹性投递，可桥接 Music Hub / PC / MC / ACP，普通用户开箱即用。
+short_desc: 自主听歌、主人刷歌、100MB 级母带多线程无加密下载与大文件弹性投递，可选桥接 Music Hub / 我会永远陪着你 / 我会牢牢记住你 / Antigravity ACP，普通用户开箱即用。
 desc: |
   Music Companion —— 音乐陪伴桥接与自主听歌插件（MIT License）。
 
   核心能力：
   - 普通用户开箱即用（零硬依赖通用降级）：未安装任何生态插件时自动走本地安静时段作息门禁、AstrBot 默认人格写推荐语与原生推送，本地 SQLite 去重。
-  - 优先零侵入桥接 Music Hub（astrbot_plugin_music_hub）：运行期自动复用网易云 / QQ 音乐 / 酷狗三音源登录态、音质阶梯与加密/解灰解析；亦可切换网易云 API 直连兜底。
+  - 优先零侵入桥接「Music Hub 聚合点歌」（astrbot_plugin_music_hub，https://github.com/wbndmqaq/astrbot_plugin_music_hub）：运行期自动复用网易云 / QQ 音乐 / 酷狗三音源登录态、音质阶梯与加密/解灰解析；亦可切换网易云 API 或 KuGouMusicApi（https://github.com/MakcRe/KuGouMusicApi）独立直连兜底。
   - 100MB 级超清母带多线程 Range 下载与大文件弹性投递：支持 1~16 线程并发分片、无加密音频魔数头校验（拦截加密壳与错误页）、超阈值绕过 base64 走磁盘路径直传，以及超限自动降档/转码/退卡片链接自愈策略。
-  - 全部能力均为用户可选项：支持 8 种载体模式、零孤儿送达顺序、独立模型槽位与后台无状态隔离（兼容 Antigravity ACP 会话缓存复用）。
-  - 可选伴侣全栈联动：自动对接「我会永远陪着你」（astrbot_plugin_private_companion，角色门禁 + Path 1A 主动联系 + 活动轨迹）与「我会牢牢记住你」（astrbot_plugin_memory_companion，长期记忆幂等写入），提供主人 LLM 工具 `music_hub_proactive_browse` 及 `/刷歌`、`/听歌状态` 等通用指令。
-version: 0.1.9
+  - 全部能力均为用户可选项：支持 8 种载体模式、零孤儿送达顺序、独立模型槽位与后台无状态隔离（兼容「Antigravity ACP」，astrbot_plugin_antigravity_acp，https://github.com/sl251/astrbot_plugin_antigravity_acp）。
+  - 可选伴侣全栈联动：自动对接「我会永远陪着你」（astrbot_plugin_private_companion，https://github.com/menglimi/astrbot_plugin_private_companion，角色门禁 + Path 1A 主动联系 + 活动轨迹）与「我会牢牢记住你」（astrbot_plugin_memory_companion，https://github.com/menglimi/astrbot_plugin_memory_companion，防污染长期记忆幂等写入），提供主人 LLM 工具 `music_hub_proactive_browse` 及 `/刷歌`、`/听歌状态` 等通用指令。
+version: 0.1.10
 author: miyasakiasuna
 repo: https://github.com/miyasakiasuna/astrbot_plugin_music_companion
 astrbot_version: ">=4.28.0,<5"

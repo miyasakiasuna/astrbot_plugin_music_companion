@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 PLUGIN_NAME = "astrbot_plugin_music_companion"
-PLUGIN_VERSION = "0.1.9"
+PLUGIN_VERSION = "0.1.10"
 TAG = "[music_companion]"
 
 VALID_SOURCES = ("ncm", "qq", "kg")

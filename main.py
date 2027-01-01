@@ -1,8 +1,8 @@
 """astrbot_plugin_music_companion 主入口。
 
 提供：
-- 后台自主听歌循环（对标 video_watch，支持 PC 角色门禁与无 PC 通用降级）
-- 主人指令刷歌 LLM 工具 `music_hub_proactive_browse`（自然融入主对话，兼容 PC / MC / ACP）
+- 后台自主听歌循环（参考「我会陪你刷视频」astrbot_plugin_video_watch，支持「我会永远陪着你」角色门禁与通用降级）
+- 主人指令刷歌 LLM 工具 `music_hub_proactive_browse`（自然融入主对话，兼容「我会永远陪着你」/「我会牢牢记住你」/「Antigravity ACP」）
 - 通用聊天指令：`/刷歌`、`/推首歌`、`/听歌订阅`、`/听歌退订`、`/听歌状态`
 """
 
@@ -59,7 +59,7 @@ except ImportError:  # pragma: no cover - 脱离 AstrBot 的纯单测环境兜�
 @register(
     PLUGIN_NAME,
     "miyasakiasuna",
-    "音乐陪伴桥接与自主听歌插件（多线程母带无加密下载 + 全可选项载体 + Music Hub/PC/MC/ACP 桥接 + 通用降级）",
+    "音乐陪伴桥接与自主听歌插件（多线程母带无加密下载 + 全可选项载体 + Music Hub / 我会永远陪着你 / 我会牢牢记住你 / Antigravity ACP 可选桥接 + 通用降级）",
     PLUGIN_VERSION,
 )
 class MusicCompanionPlugin(Star):
@@ -119,7 +119,7 @@ class MusicCompanionPlugin(Star):
         self._initialized = True
 
     def _is_owner_event(self, event: AstrMessageEvent) -> bool:
-        """校验是否为主人/管理员事件（兼容有 PC 与普通用户无 PC 两种环境）。"""
+        """校验是否为主人/管理员事件（兼容已安装「我会永远陪着你」与普通独立模式两种环境）。"""
         if not self.cfg.owner_only_browse_tool:
             return True
         sender_id = str(
@@ -141,7 +141,7 @@ class MusicCompanionPlugin(Star):
                     return True
         return False
 
-    # ──────────── LLM 工具（对标 VW #47 video_proactive_browse） ────────────
+    # ──────────── LLM 工具（参考「我会陪你刷视频」video_proactive_browse） ────────────
     @filter.llm_tool(name="music_hub_proactive_browse")
     async def music_hub_proactive_browse(
         self,
@@ -181,7 +181,7 @@ class MusicCompanionPlugin(Star):
         )
         return json.dumps(res.to_tool_dict(), ensure_ascii=False)
 
-    # ──────────── 通用聊天指令（普通用户无需 PC 直接可用） ────────────
+    # ──────────── 通用聊天指令（普通用户无需安装伴侣插件亦可直接使用） ────────────
     @filter.command("刷歌", alias={"推首歌"})
     async def cmd_browse_music(self, event: AstrMessageEvent, keyword: str = ""):
         """立即刷一首好歌推送到当前会话。"""
@@ -240,10 +240,10 @@ class MusicCompanionPlugin(Star):
         lines = [
             f"♪ Music Companion v{PLUGIN_VERSION}",
             f"- 音源后端：{snap['backend']} | 自主听歌：{'开启' if snap['auto_listen_enabled'] else '关闭'}",
-            f"- 伴侣桥接：PC={'已连接' if snap['pc_connected'] else '独立降级'} / MC={'已连接' if snap['mc_connected'] else '未安装'}",
+            f"- 伴侣桥接：我会永远陪着你={'已连接' if snap['pc_connected'] else '独立降级'} / 我会牢牢记住你={'已连接' if snap['mc_connected'] else '未安装'}",
             f"- 音质与载体：{snap['preferred_quality']} / {snap['share_carrier_mode']}",
             f"- 下载与大文件：{snap['download_threads']} 线程 | 上限 {snap['max_file_mb']}MB | 超限策略 {snap['oversize_strategy']}",
-            f"- ACP 后台无状态隔离：{'开启' if snap['acp_stateless_bg'] else '关闭'}",
+            f"- Antigravity ACP 后台无状态隔离：{'开启' if snap['acp_stateless_bg'] else '关闭'}",
             f"- 今日统计：听歌 {usage['listens']} 首 | 分享 {usage['shares']} 首 | 记忆写入 {usage['memory_writes']} 条",
         ]
         yield event.plain_result("\n".join(lines))

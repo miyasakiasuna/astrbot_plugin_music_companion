@@ -58,12 +58,12 @@
         "default": false
       },
       "standalone_quiet_hours": {
-        "description": "独立模式本地安静时段（无 PC 时生效，如 00:00-08:00，留空不限制）",
+        "description": "独立模式本地安静时段（未安装「我会永远陪着你」时生效，如 00:00-08:00，留空不限制）",
         "type": "string",
         "default": "00:00-08:00"
       },
       "standalone_target_umos": {
-        "description": "独立模式主动推送目标会话 UMO 列表（无 PC 时必填，或通过指令订阅登记）",
+        "description": "独立模式主动推送目标会话 UMO 列表（未安装「我会永远陪着你」时必填，或通过指令订阅登记）",
         "type": "list",
         "default": []
       }
@@ -247,7 +247,7 @@
     }
   },
   "llm": {
-    "description": "模型槽位与 ACP 会话缓存隔离",
+    "description": "模型槽位与 Antigravity ACP 会话缓存隔离",
     "type": "object",
     "items": {
       "pick_provider_id": {
@@ -266,7 +266,7 @@
         "default": ""
       },
       "acp_stateless_bg": {
-        "description": "ACP / 主会话无状态隔离：后台选歌评分强制无状态调用",
+        "description": "Antigravity ACP / 主会话无状态隔离：后台选歌评分强制无状态调用",
         "type": "bool",
         "default": true,
         "hint": "针对「Antigravity ACP」(astrbot_plugin_antigravity_acp，https://github.com/sl251/astrbot_plugin_antigravity_acp，AGY CLI 直连主模型插件，支持会话缓存复用) 与常规主会话做隔离：后台选歌不复用聊天 session_id、不注入工具集并标记后台结构化请求，防止污染主会话缓存。"
@@ -317,7 +317,7 @@
         "description": "写入长期记忆的最低评分门槛（1~10）",
         "type": "float",
         "default": 8.5,
-        "hint": "防止普通随手刷歌污染长期记忆：仅评分达到此门槛的精选歌曲才会晋升写入长期记忆（低于门槛仍保留本地去重与 PC 短期活动轨迹）。"
+        "hint": "防止普通随手刷歌污染长期记忆：仅评分达到此门槛的精选歌曲才会晋升写入长期记忆（低于门槛仍保留本地去重与「我会永远陪着你」短期活动轨迹）。"
       },
       "skip_memory_in_foreground": {
         "description": "前台聊天刷歌时跳过重复写入长期记忆（推荐开启）",
@@ -329,7 +329,7 @@
         "description": "每日长期记忆写入上限（-1 为不限，0 关闭）",
         "type": "int",
         "default": 2,
-        "hint": "对标 video_watch 防污染限额，默认每日最多写入 2 条高分听歌记忆。"
+        "hint": "参考「我会陪你刷视频」(astrbot_plugin_video_watch，https://github.com/mofei-114/astrbot_plugin_video_watch) 防污染限额，默认每日最多写入 2 条高分听歌记忆。"
       },
       "companion_delivery_wait_s": {
         "description": "等待「我会永远陪着你」主动文案送达的超时（秒）",

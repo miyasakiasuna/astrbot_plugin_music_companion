@@ -32,9 +32,9 @@
 
 | 插件名称 | GitHub 仓库 | 它是什么 / 干什么用的 | 桥接后解锁的能力 | 未安装时的通用降级 |
 |---|---|---|---|---|
-| **Music Hub 聚合点歌**<br>`astrbot_plugin_music_hub` | [wbndmqaq/astrbot_plugin_music_hub](https://github.com/wbndmqaq/astrbot_plugin_music_hub) | QQ 音乐 / 酷狗 / 网易云三平台聚合点歌与音源管理插件，提供三音源扫码登录、音质阶梯、加密与解灰解析 | 零侵入复用三音源登录态、日推/私人FM/歌单/关注歌手新歌发现与 `jymaster`/`master`/`flac` 无加密流解析 | 切换 `ncm_direct` 直连自建网易云 API（地址 + Cookie）独立运行 |
-| **我会永远陪着你（PC）**<br>`astrbot_plugin_private_companion` | [menglimi/astrbot_plugin_private_companion](https://github.com/menglimi/astrbot_plugin_private_companion) | AstrBot 私人陪伴核心插件，负责角色作息/睡眠/忙碌状态管理、主动联系调度与角色日常活动轨迹 | 启用角色睡眠/忙碌/冷却门禁 → 经 PC Path 1A 主动联系由主对话链自然发推荐语（零孤儿送达顺序）→ 写入 W3 角色活动轨迹（日记/状态页可见） | 自动降级为独立模式：本地安静时段作息保护 + 读取 AstrBot 默认人格写推荐语 + 原生 `context.send_message` 推送 |
-| **我会牢牢记住你（MC）**<br>`astrbot_plugin_memory_companion` | [menglimi/astrbot_plugin_memory_companion](https://github.com/menglimi/astrbot_plugin_memory_companion) | AstrBot 长期记忆与摘要检索插件，负责将对话与角色生活事件沉淀为长期记忆并在后续聊天自动召回 | 听歌/推歌经历幂等写入长期记忆（PC 在场走 W2 `MemoryPushPort`，无 PC 时直连 `record_persona_life`），以后聊天提到这首歌她能真正记得 | 静默跳过外部记忆写入，本地 SQLite 仍完整保留听歌历史、去重与口味偏好 |
+| **Music Hub 聚合点歌**<br>`astrbot_plugin_music_hub` | [wbndmqaq/astrbot_plugin_music_hub](https://github.com/wbndmqaq/astrbot_plugin_music_hub) | QQ 音乐 / 酷狗 / 网易云三平台聚合点歌与音源管理插件，提供三音源扫码登录、音质阶梯、加密与解灰解析 | 零侵入复用三音源登录态、日推/私人FM/歌单/关注歌手新歌发现与 `jymaster`/`master`/`flac` 无加密流解析 | 切换 `ncm_direct` / `kg_direct` / `direct_multi` 直连自建网易云 API 或 [KuGouMusicApi](https://github.com/MakcRe/KuGouMusicApi) 独立运行 |
+| **我会永远陪着你**<br>`astrbot_plugin_private_companion` | [menglimi/astrbot_plugin_private_companion](https://github.com/menglimi/astrbot_plugin_private_companion) | AstrBot 私人陪伴核心插件，负责角色作息/睡眠/忙碌状态管理、主动联系调度与角色日常活动轨迹 | 启用角色睡眠/忙碌/冷却门禁 → 经「我会永远陪着你」Path 1A 主动联系由主对话链自然发推荐语（零孤儿送达顺序）→ 写入 W3 角色活动轨迹（日记/状态页可见） | 自动降级为独立模式：本地安静时段作息保护 + 读取 AstrBot 默认人格写推荐语 + 原生 `context.send_message` 推送 |
+| **我会牢牢记住你**<br>`astrbot_plugin_memory_companion` | [menglimi/astrbot_plugin_memory_companion](https://github.com/menglimi/astrbot_plugin_memory_companion) | AstrBot 长期记忆与摘要检索插件，负责将对话与角色生活事件沉淀为长期记忆并在后续聊天自动召回 | 听歌/推歌高分精选经历按防污染客观边界幂等写入长期记忆（已装「我会永远陪着你」时走 W2 `MemoryPushPort`，未装时直连 `record_persona_life`），以后聊天提到这首歌她能真正记得 | 静默跳过外部记忆写入，本地 SQLite 仍完整保留听歌历史、去重与口味偏好 |
 | **Antigravity ACP**<br>`astrbot_plugin_antigravity_acp` | [sl251/astrbot_plugin_antigravity_acp](https://github.com/sl251/astrbot_plugin_antigravity_acp) | 免反代官方 AGY CLI 直连插件，将 Gemini 作为 AstrBot 主聊天模型，支持会话级持久化缓存复用 | 主动文案与工具回复走主聊天链顺滑复用缓存；后台选歌评分强制无状态隔离（不串 `session_id`、不塞大段上下文），避免污染主会话缓存 | 任意 AstrBot 标准 Chat Provider 原生直通 |
 | **IM 平台适配** | OneBot / QQ / Telegram / Discord / WebChat 等 | AstrBot 接入的各类聊天平台适配器 | OneBot 平台支持大文件 `upload_private_file` / `upload_group_file` 本地路径直传与原生音乐卡片 | 自动回退通用 `Comp.File` / `Comp.Record` / 纯文本 + 链接 |
 
@@ -76,11 +76,11 @@ https://github.com/miyasakiasuna/astrbot_plugin_music_companion
 - `delivery.oversize_strategy`: `downgrade_quality`（超限或协议端拒收时，自动按 `jymaster → hires → lossless → 320 → 128` 优雅降档，绝不直接报错）
 - `delivery.verify_unencrypted_magic`: `true`（发送前校验无加密音频魔数头，拦截 `.ncm`/`.kgm` 加密壳与错误页）
 
-### 3. 全栈陪伴方案（桥接 Music Hub + PC + MC + ACP）
-- `discovery.music_backend`: `auto_music_hub`（复用 [Music Hub](https://github.com/wbndmqaq/astrbot_plugin_music_hub) 三音源）
+### 3. 全栈陪伴方案（桥接 Music Hub 聚合点歌 + 我会永远陪着你 + 我会牢牢记住你 + Antigravity ACP）
+- `discovery.music_backend`: `auto_music_hub`（复用 [Music Hub 聚合点歌](https://github.com/wbndmqaq/astrbot_plugin_music_hub) 三音源）
 - `companion.companion_mode`: `auto`、`companion.role_gate_mode`: `auto`（自动联动 [我会永远陪着你](https://github.com/menglimi/astrbot_plugin_private_companion)）
 - `companion.record_pc_activity`: `true`、`companion.record_memory`: `true`（同步写入 [我会牢牢记住你](https://github.com/menglimi/astrbot_plugin_memory_companion)）
-- `delivery.zero_orphan_ordering`: `true`（先由 PC 主对话链发出推荐语并确认送达，再附发无加密音频文件/卡片）
+- `delivery.zero_orphan_ordering`: `true`（先由 [我会永远陪着你](https://github.com/menglimi/astrbot_plugin_private_companion) 主对话链发出推荐语并确认送达，再附发无加密音频文件/卡片）
 - `llm.pick_provider_id`: 填入轻量快模型（如 `deepseek/deepseek-flash`），零占用主聊天模型额度
 - `llm.acp_stateless_bg`: `true`（针对 [Antigravity ACP](https://github.com/sl251/astrbot_plugin_antigravity_acp) 与主会话强制无状态隔离，零干扰主对话缓存）
 
@@ -93,9 +93,9 @@ https://github.com/miyasakiasuna/astrbot_plugin_music_companion
 | 指令 | 别名 | 说明 |
 |---|---|---|
 | `/刷歌 [关键词]` | `/推首歌 [关键词]` | 立即执行一次发现 → 去重 → 评分 → 载体投递（支持带歌手/风格关键词，绕过忙碌与意愿门禁） |
-| `/听歌订阅` | — | 独立模式（无 PC）下将当前会话加入自主听歌推送目标列表 |
+| `/听歌订阅` | — | 独立模式（未安装 [我会永远陪着你](https://github.com/menglimi/astrbot_plugin_private_companion)）下将当前会话加入自主听歌推送目标列表 |
 | `/听歌退订` | — | 将当前会话移出独立模式自主听歌推送目标列表 |
-| `/听歌状态` | — | 查看音源后端、PC/MC 连接态、音质与载体配置、多线程与大文件策略及今日统计 |
+| `/听歌状态` | — | 查看音源后端、[我会永远陪着你](https://github.com/menglimi/astrbot_plugin_private_companion) / [我会牢牢记住你](https://github.com/menglimi/astrbot_plugin_memory_companion) 连接态、音质与载体配置、多线程与大文件策略及今日统计 |
 
 ### LLM 函数工具（自然语言「去刷歌」）
 
@@ -113,7 +113,7 @@ https://github.com/miyasakiasuna/astrbot_plugin_music_companion
 | `carrier` | `string` | 可选载体覆盖（如 `file_only` / `card_only` / `message_only` / `off`），留空沿用面板配置 |
 | `dry_run` | `boolean` | 为 `true` 时仅演练选歌评分，不外发文件、不写库 |
 
-> 工具默认受 `companion.owner_only_browse_tool = true` 保护（自动放行 PC 绑定主人、`owner_user_ids` 及 AstrBot 管理员），返回精简稳定 JSON 以保护主对话上下文与 ACP 缓存。
+> 工具默认受 `companion.owner_only_browse_tool = true` 保护（自动放行 [我会永远陪着你](https://github.com/menglimi/astrbot_plugin_private_companion) 绑定主人、`owner_user_ids` 及 AstrBot 管理员），返回精简稳定 JSON 以保护主对话上下文与 [Antigravity ACP](https://github.com/sl251/astrbot_plugin_antigravity_acp) 缓存。
 
 ---
 
@@ -157,7 +157,7 @@ https://github.com/miyasakiasuna/astrbot_plugin_music_companion
 | `max_shares_per_session` | `1` | 单次刷歌最多分享首数 |
 | `allow_silent_listen` | `true` | 达记录分但未达分享分时静默听歌只写记忆 |
 | `dry_run` | `false` | 演练模式（仅选歌评分，不外发不落库） |
-| `standalone_quiet_hours` | `"00:00-08:00"` | 未安装 [我会永远陪着你（PC）](https://github.com/menglimi/astrbot_plugin_private_companion) 时的本地安静时段（支持跨午夜，留空不限） |
+| `standalone_quiet_hours` | `"00:00-08:00"` | 未安装 [我会永远陪着你](https://github.com/menglimi/astrbot_plugin_private_companion) 时的本地安静时段（支持跨午夜，留空不限） |
 | `standalone_target_umos` | `[]` | 独立模式手动指定的推送目标 UMO 列表（也可通过 `/听歌订阅` 自动登记） |
 
 ### 2. `discovery`（音源桥接与选歌策略）
@@ -198,35 +198,35 @@ https://github.com/miyasakiasuna/astrbot_plugin_music_companion
 | `keep_temp_file_s` | `120` | 上传后临时文件延迟清理时间（秒） |
 | `temp_dir` | `""` | 自定义临时下载目录（留空使用插件数据目录） |
 
-### 4. `llm`（模型槽位与 ACP 会话缓存隔离）
+### 4. `llm`（模型槽位与 Antigravity ACP 会话缓存隔离）
 > **涉及桥接插件**：[**Antigravity ACP**](https://github.com/sl251/astrbot_plugin_antigravity_acp)（`astrbot_plugin_antigravity_acp`）—— 官方 AGY CLI 直连主模型插件，支持会话级持久化缓存复用；开启下方无状态隔离可避免后台选歌污染主对话缓存。
 
 | 配置键 | 默认值 | 说明 |
 |---|---|---|
 | `pick_provider_id` | `""` | 选歌评分模型 ID（留空用默认，建议填轻量快模型） |
 | `judge_provider_id` | `""` | 门禁判断模型 ID |
-| `copy_provider_id` | `""` | 独立模式推荐语文案模型 ID（装了 PC 时由 PC 主对话链生成） |
+| `copy_provider_id` | `""` | 独立模式推荐语文案模型 ID（已装 [我会永远陪着你](https://github.com/menglimi/astrbot_plugin_private_companion) 时由其主对话链生成） |
 | `acp_stateless_bg` | `true` | 针对 [Antigravity ACP](https://github.com/sl251/astrbot_plugin_antigravity_acp) 及常规主会话的后台隔离：不传聊天 `session_id`、不注入工具集并标记后台结构化请求，保护主会话缓存 |
 | `llm_timeout_s` | `30` | 后台 LLM 超时（秒） |
 | `use_host_persona_in_standalone` | `true` | 独立模式自动注入 AstrBot 默认人格 |
 
 ### 5. `companion`（伴侣与记忆插件联动，未安装自动降级）
 > **涉及桥接插件**：
-> - [**我会永远陪着你（PC）**](https://github.com/menglimi/astrbot_plugin_private_companion)（`astrbot_plugin_private_companion`）：私人陪伴核心插件，提供角色睡眠/忙碌/冷却状态、主动联系（Path 1A）与角色活动轨迹（W3 `RoleActivity`）。
-> - [**我会牢牢记住你（MC）**](https://github.com/menglimi/astrbot_plugin_memory_companion)（`astrbot_plugin_memory_companion`）：长期记忆插件，负责持久化记住角色听过/推过的歌曲，便于后续聊天自然回忆。
+> - [**我会永远陪着你**](https://github.com/menglimi/astrbot_plugin_private_companion)（`astrbot_plugin_private_companion`）：私人陪伴核心插件，提供角色睡眠/忙碌/冷却状态、主动联系（Path 1A）与角色活动轨迹（W3 `RoleActivity`）。
+> - [**我会牢牢记住你**](https://github.com/menglimi/astrbot_plugin_memory_companion)（`astrbot_plugin_memory_companion`）：长期记忆插件，负责持久化记住角色听过/推过的歌曲，便于后续聊天自然回忆。
 
 | 配置键 | 默认值 | 说明 |
 |---|---|---|
-| `companion_mode` | `"auto"` | `auto`（自动探测并桥接 [PC](https://github.com/menglimi/astrbot_plugin_private_companion) / [MC](https://github.com/menglimi/astrbot_plugin_memory_companion)，未安装自动降级）/ `force_standalone` / `pc_only` |
-| `role_gate_mode` | `"auto"` | `auto`（有 [PC](https://github.com/menglimi/astrbot_plugin_private_companion) 查角色睡眠/忙碌/冷却，无 PC 自动退回本地安静时段）/ `off` |
-| `record_pc_activity` | `true` | 将听歌/推歌经历写入 [PC](https://github.com/menglimi/astrbot_plugin_private_companion) 角色活动轨迹（W3 `RoleActivity`），未安装自动跳过 |
-| `record_memory` | `true` | 将高分精选听歌记录按客观第三人称边界（防污染）幂等写入 [MC](https://github.com/menglimi/astrbot_plugin_memory_companion) 长期记忆，未安装自动跳过 |
-| `memory_min_score` | `8.5` | 晋升写入长期记忆的最低评分门槛（1~10），低于门槛仅做本地去重与 PC 短期活动，防止普通刷歌污染记忆 |
+| `companion_mode` | `"auto"` | `auto`（自动探测并桥接 [我会永远陪着你](https://github.com/menglimi/astrbot_plugin_private_companion) / [我会牢牢记住你](https://github.com/menglimi/astrbot_plugin_memory_companion)，未安装自动降级）/ `force_standalone` / `pc_only` |
+| `role_gate_mode` | `"auto"` | `auto`（已安装 [我会永远陪着你](https://github.com/menglimi/astrbot_plugin_private_companion) 时查角色睡眠/忙碌/冷却，未安装自动退回本地安静时段）/ `off` |
+| `record_pc_activity` | `true` | 将听歌/推歌经历写入 [我会永远陪着你](https://github.com/menglimi/astrbot_plugin_private_companion) 角色活动轨迹（W3 `RoleActivity`），未安装自动跳过 |
+| `record_memory` | `true` | 将高分精选听歌记录按客观第三人称边界（防污染）幂等写入 [我会牢牢记住你](https://github.com/menglimi/astrbot_plugin_memory_companion) 长期记忆，未安装自动跳过 |
+| `memory_min_score` | `8.5` | 晋升写入长期记忆的最低评分门槛（1~10），低于门槛仅做本地去重与 [我会永远陪着你](https://github.com/menglimi/astrbot_plugin_private_companion) 短期活动，防止普通刷歌污染记忆 |
 | `skip_memory_in_foreground` | `true` | 前台聊天刷歌时跳过重复写入长期记忆（主对话已正常进入聊天摘要，仅后台自主听歌高分命中才写入） |
-| `daily_memory_write_cap` | `2` | 每日长期记忆写入上限（`-1` 不限，`0` 关闭；对标 video_watch 防污染限额） |
-| `companion_delivery_wait_s` | `35.0` | 等待 [PC](https://github.com/menglimi/astrbot_plugin_private_companion) 主动文案送达的超时（秒，配合零孤儿发送顺序） |
+| `daily_memory_write_cap` | `2` | 每日长期记忆写入上限（`-1` 不限，`0` 关闭；参考 [我会陪你刷视频](https://github.com/mofei-114/astrbot_plugin_video_watch) 防污染限额） |
+| `companion_delivery_wait_s` | `35.0` | 等待 [我会永远陪着你](https://github.com/menglimi/astrbot_plugin_private_companion) 主动文案送达的超时（秒，配合零孤儿发送顺序） |
 | `owner_only_browse_tool` | `true` | 限制 `music_hub_proactive_browse` 仅主人/管理员可调 |
-| `owner_user_ids` | `[]` | 手动指定主人用户 ID 列表（留空自动读取 PC 绑定目标或 AstrBot 管理员） |
+| `owner_user_ids` | `[]` | 手动指定主人用户 ID 列表（留空自动读取 [我会永远陪着你](https://github.com/menglimi/astrbot_plugin_private_companion) 绑定目标或 AstrBot 管理员） |
 
 </details>
 
@@ -243,15 +243,18 @@ astrbot_plugin_music_companion/
 ├── core/
 │   ├── config.py                # 强类型全可选项配置解析
 │   ├── store.py                 # 异步 SQLite 状态与去重存储
-│   ├── source_bridge.py         # Music Hub 零侵入三音源桥接 + 网易云直连兜底
+│   ├── source_bridge.py         # Music Hub 零侵入三音源桥接 + 网易云 / KuGouMusicApi 直连兜底
 │   ├── downloader.py            # HTTP Range 多线程分片下载 + 魔数校验 + ffmpeg 转码
 │   ├── delivery.py              # 多载体投递链与大文件弹性自愈
-│   ├── llm_helper.py            # ACP 无状态后台调用与 <think> 清洗
-│   ├── role_gate.py             # PC 角色状态门禁 + 无 PC 本地作息降级
-│   ├── companion_bridge.py      # PC Path 1A 主动联系 + W2/W3 + MC 直写兜底
+│   ├── llm_helper.py            # Antigravity ACP 无状态后台调用与 <think> 清洗
+│   ├── role_gate.py             # 「我会永远陪着你」角色状态门禁 + 本地作息降级
+│   ├── companion_bridge.py      # 「我会永远陪着你」Path 1A + W2/W3 与「我会牢牢记住你」直写兜底
 │   └── proactive.py             # 自主听歌编排器与后台持久化调度循环
 └── tests/
-    └── test_music_companion.py  # 全场景自动化测试（含真实本地 Range HTTP Server）
+    ├── conftest.py              # 独立测试导入引导
+    ├── test_music_companion.py  # 全场景自动化测试（含真实本地 Range HTTP Server）
+    ├── test_proactive_reschedule.py   # 后台调度重试与异常恢复回归测试
+    └── test_normalize_song_name_ext.py # FileName 音频扩展名剥除回归测试
 ```
 
 运行本地全量测试：
@@ -265,6 +268,8 @@ pytest -p no:cacheprovider -v tests/
 
 ## 🧾 更新日志
 
+- **`v0.1.10`**（2027-01-01）：
+  - 规范全部对外文档、插件市场元数据（`metadata.yaml`）、配置面板说明（`_conf_schema.json`）与 `/听歌状态` 文案：将圈内简称统一改为各桥接生态插件完整名称，并补齐对应开源 GitHub 仓库链接，提升新用户阅读与配置清晰度。
 - **`v0.1.9`**（2027-01-01）：
   - 优化后台自主听歌循环调度（PR #2，感谢 [@XINGCHINA2789](https://github.com/XINGCHINA2789)）：最短间隔节流（`min_gap_throttled`）与并发锁占用（`already_running`）携带精确重试秒数短延迟补跑，不再丢失整轮等待；循环内发生异常时同样推进下次调度时刻，彻底消除持续性故障下的 120 秒重试风暴；
   - 修复从 `FileName`（如 `歌手 - 歌名.mp3`）解析歌名时残留音频扩展名的问题（PR #3，感谢 [@XINGCHINA2789](https://github.com/XINGCHINA2789)），按常见音频扩展名白名单剥除，保留 `Mr. Blue Sky` 等含点号歌名，避免文案与上传文件名出现双扩展名；
@@ -276,23 +281,23 @@ pytest -p no:cacheprovider -v tests/
   - 补齐 QQ 音乐（日推 + 推荐歌单 `songlist_songs`）与酷狗音乐（日推 + 私人 FM + 关注歌手新歌）日常自主发现通道，未登录音源自动静默跳过零刷屏；
   - 补齐酷狗音乐单曲网页链接（`https://www.kugou.com/song/#hash=...`），在纯链接推送模式下三音源均有完整可点击链接。
 - **`v0.1.6`**（2026-12-27）：
-  - 全面升级长期记忆防污染护栏（对标 `video_watch`）：强制 `[第三方听歌记录，非角色亲身经历]` 纯客观曲目元数据前缀（绝不写入主观评语）、新增 `memory_min_score`（默认 `8.5`）高分晋升门槛、新增 `skip_memory_in_foreground`（默认 `true`，前台聊天刷歌不重复写长期记忆）、每日上限收紧至 `2` 条并压低写入权重（`0.38 / 0.44`）；
-  - 对齐 `private_companion` 7.x W3 `RoleActivity` 活动记录幂等与通知流程；
+  - 全面升级长期记忆防污染护栏（参考 [我会陪你刷视频](https://github.com/mofei-114/astrbot_plugin_video_watch)）：强制 `[第三方听歌记录，非角色亲身经历]` 纯客观曲目元数据前缀（绝不写入主观评语）、新增 `memory_min_score`（默认 `8.5`）高分晋升门槛、新增 `skip_memory_in_foreground`（默认 `true`，前台聊天刷歌不重复写长期记忆）、每日上限收紧至 `2` 条并压低写入权重（`0.38 / 0.44`）；
+  - 对齐 [我会永远陪着你](https://github.com/menglimi/astrbot_plugin_private_companion) 7.x W3 `RoleActivity` 活动记录幂等与通知流程；
   - 清理未登录酷狗通道日志微噪及多处未使用导入与冗余方法。
 - **`v0.1.5`**（2026-12-27）：
-  - 修正 `private_companion` 7.x `GovernanceState` 优先从 `companion_v2.sources.models` 导入（兼容旧版 `governance.models` 回退），真机全模型构造校验通过。
+  - 修正 [我会永远陪着你](https://github.com/menglimi/astrbot_plugin_private_companion) 7.x `GovernanceState` 优先从 `companion_v2.sources.models` 导入（兼容旧版 `governance.models` 回退），真机全模型构造校验通过。
 - **`v0.1.4`**（2026-12-27）：
   - 优化前台 LLM 工具 `music_hub_proactive_browse` 交互体验：主人在聊天中主动触发刷歌时不再由插件额外抢发独立推荐语气泡（消除“发两遍 + OOC”），由主对话角色用自身口吻直接回复歌曲信息与链接；需要文件时可单次传 `carrier="file_only"` 静默附发无加密音频文件；
-  - 完整对齐 `private_companion` 7.x 后台主动联系（Path 1A）原生契约：`proactive.contact_models.ContactIntent("chat", ...)`、`SourceRef(owner=...)`、`execution.models.encode/digest` 与 `persona_guard` 角色指令 `role_instruction` 透传；
-  - 增加 PC 治理保护：已安装并绑定 `private_companion` 时严格尊重其冷却/授权结果，绝不在后台降级发送割裂人格的独立推送消息。
+  - 完整对齐 [我会永远陪着你](https://github.com/menglimi/astrbot_plugin_private_companion) 7.x 后台主动联系（Path 1A）原生契约：`proactive.contact_models.ContactIntent("chat", ...)`、`SourceRef(owner=...)`、`execution.models.encode/digest` 与 `persona_guard` 角色指令 `role_instruction` 透传；
+  - 增加治理保护：已安装并绑定 [我会永远陪着你](https://github.com/menglimi/astrbot_plugin_private_companion) 时严格尊重其冷却/授权结果，绝不在后台降级发送割裂人格的独立推送消息。
 - **`v0.1.3`**（2026-12-27）：
-  - 修复桥接 `music_hub` 时因歌曲字典 `duration` 为 `"MM:SS"` 字符串（毫秒字段为 `dtMs`）导致候选归一化抛出 `ValueError` 并静默返回 `no_candidates` 的缺陷；
-  - 修复推荐歌单通道优先调用 `music_hub` 网易云客户端 `playlist_songs` 获取曲目列表；
+  - 修复桥接 [Music Hub 聚合点歌](https://github.com/wbndmqaq/astrbot_plugin_music_hub) 时因歌曲字典 `duration` 为 `"MM:SS"` 字符串（毫秒字段为 `dtMs`）导致候选归一化抛出 `ValueError` 并静默返回 `no_candidates` 的缺陷；
+  - 修复推荐歌单通道优先调用 [Music Hub 聚合点歌](https://github.com/wbndmqaq/astrbot_plugin_music_hub) 网易云客户端 `playlist_songs` 获取曲目列表；
   - 修复从 `song_url_best` 响应 `raw.size` 提取预估文件体积，确保大文件限额预判与自动降档准确生效；
-  - 将音源发现异常日志提升至 `WARNING` 级别便于排查，并补充 `music_hub` 真实契约回归测试。
+  - 将音源发现异常日志提升至 `WARNING` 级别便于排查，并补充真实契约回归测试。
 - **`v0.1.2`**（2026-12-27）：将下载器 SSRF 校验 DNS 解析改为原生异步 `loop.getaddrinfo`，并将下载链磁盘 IO 下沉至 `asyncio.to_thread`，消除事件循环阻塞。
 - **`v0.1.1`**（2026-12-27）：完善文档与配置 Schema 对桥接生态插件的说明与 GitHub 链接。
-- **`v0.1.0`**（2026-12-27）：首个开源版本，实现多音源发现、100MB 级多线程无加密下载、大文件弹性投递、普通用户通用降级与 PC/MC/ACP 可选联动。
+- **`v0.1.0`**（2026-12-27）：首个开源版本，实现多音源发现、100MB 级多线程无加密下载、大文件弹性投递、普通用户通用降级与 [我会永远陪着你](https://github.com/menglimi/astrbot_plugin_private_companion) / [我会牢牢记住你](https://github.com/menglimi/astrbot_plugin_memory_companion) / [Antigravity ACP](https://github.com/sl251/astrbot_plugin_antigravity_acp) 可选联动。
 
 ---
 
