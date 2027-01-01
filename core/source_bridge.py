@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
 import random
 import time
 from collections.abc import Sequence
@@ -64,6 +65,10 @@ SOURCE_REFERERS: dict[str, str] = {
     "qq": "https://y.qq.com/",
     "kg": "https://www.kugou.com/",
 }
+
+_AUDIO_EXTENSIONS = frozenset(
+    {"mp3", "flac", "m4a", "aac", "wav", "ogg", "ape", "wma", "opus"}
+)
 
 
 @dataclass(slots=True)
@@ -179,7 +184,13 @@ def _normalize_song_dict(
     ).strip()
     fn = str(raw.get("FileName") or raw.get("filename") or "").strip()
     if not name and " - " in fn:
-        name = fn.partition(" - ")[2].strip()
+        # FileName 形如 "歌手 - 歌名.mp3"，歌名需剥掉音频扩展名；只认白名单后缀，
+        # 避免把 "Mr. Blue Sky" 这类含点号的歌名截断。
+        title = fn.partition(" - ")[2].strip()
+        stem, ext = os.path.splitext(title)
+        if ext.lstrip(".").lower() in _AUDIO_EXTENSIONS:
+            title = stem
+        name = title.strip()
     if not sid or not name:
         return None
     artist = str(
