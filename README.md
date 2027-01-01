@@ -265,6 +265,10 @@ pytest -p no:cacheprovider -v tests/
 
 ## 🧾 更新日志
 
+- **`v0.1.9`**（2027-01-01）：
+  - 优化后台自主听歌循环调度（PR #2，感谢 [@XINGCHINA2789](https://github.com/XINGCHINA2789)）：最短间隔节流（`min_gap_throttled`）与并发锁占用（`already_running`）携带精确重试秒数短延迟补跑，不再丢失整轮等待；循环内发生异常时同样推进下次调度时刻，彻底消除持续性故障下的 120 秒重试风暴；
+  - 修复从 `FileName`（如 `歌手 - 歌名.mp3`）解析歌名时残留音频扩展名的问题（PR #3，感谢 [@XINGCHINA2789](https://github.com/XINGCHINA2789)），按常见音频扩展名白名单剥除，保留 `Mr. Blue Sky` 等含点号歌名，避免文案与上传文件名出现双扩展名；
+  - 补充 `tests/conftest.py` 保证单个测试文件可独立运行。
 - **`v0.1.8`**（2026-12-27）：
   - 新增可选的酷狗 [**KuGouMusicApi**](https://github.com/MakcRe/KuGouMusicApi)（MIT License）独立直连适配器：`discovery.music_backend` 扩展支持 `kg_direct` 与 `direct_multi`，新增 `kg_direct_api_base` / `kg_direct_cookie` 可选项，自动处理 `/register/dev` 设备注册缓存、搜歌、日推、私人 FM、公开新歌榜兜底与按音质 hash 阶梯取流。
 - **`v0.1.7`**（2026-12-27）：

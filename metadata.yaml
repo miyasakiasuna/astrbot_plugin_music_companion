@@ -10,7 +10,7 @@ desc: |
   - 100MB 级超清母带多线程 Range 下载与大文件弹性投递：支持 1~16 线程并发分片、无加密音频魔数头校验（拦截加密壳与错误页）、超阈值绕过 base64 走磁盘路径直传，以及超限自动降档/转码/退卡片链接自愈策略。
   - 全部能力均为用户可选项：支持 8 种载体模式、零孤儿送达顺序、独立模型槽位与后台无状态隔离（兼容 Antigravity ACP 会话缓存复用）。
   - 可选伴侣全栈联动：自动对接「我会永远陪着你」（astrbot_plugin_private_companion，角色门禁 + Path 1A 主动联系 + 活动轨迹）与「我会牢牢记住你」（astrbot_plugin_memory_companion，长期记忆幂等写入），提供主人 LLM 工具 `music_hub_proactive_browse` 及 `/刷歌`、`/听歌状态` 等通用指令。
-version: 0.1.8
+version: 0.1.9
 author: miyasakiasuna
 repo: https://github.com/miyasakiasuna/astrbot_plugin_music_companion
 astrbot_version: ">=4.28.0,<5"
