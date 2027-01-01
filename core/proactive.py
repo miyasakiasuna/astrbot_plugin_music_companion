@@ -50,6 +50,9 @@ class ListenRunResult:
     carrier_results: list[CarrierDeliveryResult] = field(default_factory=list)
     memory_result: MemoryWriteResult | None = None
     notes: list[str] = field(default_factory=list)
+    # 暂时性拦截（最短间隔节流 / 并发锁占用）给出的建议重试秒数；
+    # >0 时后台调度按该延迟补跑本轮，而不是推迟整个 interval。
+    retry_after_s: float = 0.0
 
     def to_tool_dict(self) -> dict[str, Any]:
         """返回给 LLM 工具的精简稳定 JSON（避免冗余大文本膨胀 ACP 上下文）。"""
@@ -167,6 +170,27 @@ class MusicProactiveOrchestrator:
         mins = max(5, base + self._rng.randint(-jit, jit))
         return float(mins * 60)
 
+    async def _schedule_next(self, delay_s: float) -> None:
+        """推进下一次自主听歌时刻并持久化；持久化失败不回滚内存调度。"""
+        self._next_listen_at = time.time() + max(0.0, float(delay_s))
+        try:
+            await self._store.set_kv(_KV_NEXT_LISTEN_AT, self._next_listen_at)
+        except Exception as exc:
+            logger.debug("%s 持久化 next_listen_at 失败（忽略）：%s", TAG, exc)
+
+    def _next_delay_s(self, res: ListenRunResult) -> float:
+        """按本轮结果决定下一次自主听歌延迟（秒）。
+
+        - 有建议重试秒数（最短间隔节流 / 并发锁占用）：短延迟补跑本轮；
+        - 角色门禁暂缓：按门禁给出的复检分钟数；
+        - 其余（正常一轮 / 上游无候选等）：按 interval ± jitter。
+        """
+        if res.retry_after_s > 0:
+            return float(res.retry_after_s)
+        if res.status == "role_gate_blocked" and res.role_decision is not None:
+            return self._compute_next_delay_s(res.role_decision.suggested_recheck_minutes)
+        return self._compute_next_delay_s()
+
     async def _background_loop(self) -> None:
         # 恢复上次持久化调度时刻，避免重载后立刻重复轰炸
         saved = await self._store.get_kv(_KV_NEXT_LISTEN_AT)
@@ -174,8 +198,7 @@ class MusicProactiveOrchestrator:
         if isinstance(saved, (int, float)) and saved > now_wall:
             self._next_listen_at = float(saved)
         else:
-            self._next_listen_at = now_wall + self._compute_next_delay_s()
-            await self._store.set_kv(_KV_NEXT_LISTEN_AT, self._next_listen_at)
+            await self._schedule_next(self._compute_next_delay_s())
 
         while not self._stop_event.is_set():
             try:
@@ -189,17 +212,14 @@ class MusicProactiveOrchestrator:
                     continue
 
                 res = await self.run_once(is_background=True, respect_min_gap=True)
-                recheck = (
-                    res.role_decision.suggested_recheck_minutes
-                    if res.status == "role_gate_blocked" and res.role_decision is not None
-                    else None
-                )
-                self._next_listen_at = time.time() + self._compute_next_delay_s(recheck)
-                await self._store.set_kv(_KV_NEXT_LISTEN_AT, self._next_listen_at)
+                await self._schedule_next(self._next_delay_s(res))
             except asyncio.CancelledError:
                 raise
             except Exception as exc:
                 logger.warning("%s 自主听歌后台循环异常（继续待命）：%s", TAG, exc)
+                # 异常同样推进调度时刻：否则回到顶部时调度已过期会立即重试，
+                # 持续性故障下形成每 120s 一轮的重试风暴。
+                await self._schedule_next(self._compute_next_delay_s())
                 await asyncio.sleep(120.0)
 
     async def _pick_and_score_song(
@@ -289,6 +309,7 @@ class MusicProactiveOrchestrator:
                 keyword=keyword,
                 dry_run=eff_dry,
                 notes=["已有听歌任务正在执行中，请稍后再试"],
+                retry_after_s=float(max(5, int(self.config.min_gap_seconds))),
             )
 
         async with self._run_lock:
@@ -303,6 +324,7 @@ class MusicProactiveOrchestrator:
                         keyword=keyword,
                         dry_run=eff_dry,
                         notes=[f"距离上次刷歌不足 {self.config.min_gap_seconds} 秒，约 {wait_s} 秒后再试"],
+                        retry_after_s=float(wait_s),
                     )
 
             # 1. 前置角色门禁（零上游请求拦截）
